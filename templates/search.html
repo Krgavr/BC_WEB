@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block title %}Vyhledávání publikací{% endblock %}
+{% block content %}
+<main class="container">
+        <header class="page-header">
+            <h1>Vyhledávání odborných publikací</h1>
+
+            <p>
+                Zadejte klíčová slova a parametry vyhledávání
+                ve Web of Science.
+            </p>
+        </header>
+
+        <section class="card">
+            <h2>Parametry vyhledávání</h2>
+
+            {% if error %}
+                <div class="error-message">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="post" id="search-form">
+                <div class="form-group">
+                    <label for="query">
+                        Vyhledávací dotaz (query)
+                    </label>
+
+                    <p class="help-text">
+                        Zadejte úplný dotaz v syntaxi Web of Science Starter API.
+                        Můžete kombinovat AND, OR, NOT, závorky a uvozovky.
+                        Příklad: TS=("machine learning" OR "artificial intelligence") AND TS="healthcare".
+                        Dotaz se odešle do API bez automatických úprav.
+                    </p>
+
+                    <textarea
+                        id="query"
+                        name="query"
+                        rows="6"
+                        required
+                        spellcheck="false"
+                    >{{ form_values.query }}</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_page">
+                            Počáteční stránka
+                        </label>
+
+                        <input
+                            id="start_page"
+                            name="start_page"
+                            type="number"
+                            min="1"
+                            value="{{ form_values.start_page }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="end_page">
+                            Konečná stránka
+                        </label>
+
+                        <input
+                            id="end_page"
+                            name="end_page"
+                            type="number"
+                            min="1"
+                            value="{{ form_values.end_page }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="limit">
+                            Záznamů na stránku
+                        </label>
+
+                        <input
+                            id="limit"
+                            name="limit"
+                            type="number"
+                            min="1"
+                            max="50"
+                            value="{{ form_values.limit }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="api-limit-info">
+                    <strong>Omezení bezplatného tarifu Free Trial Plan</strong>
+                
+                    <ul>
+                        <li>
+                            Maximálně 50 záznamů na jednu stránku.
+                        </li>
+                
+                        <li>
+                            Jedna načtená stránka odpovídá jednomu
+                            požadavku na Web of Science API.
+                        </li>
+                
+                        <li>
+                            Tarif umožňuje maximálně 50 požadavků denně
+                            a 1 požadavek za sekundu.
+                        </li>
+                
+                        <li>
+                            Teoreticky lze získat až 2 500 záznamů denně.
+                            Ověření API klíče však v této aplikaci spotřebuje
+                            jeden požadavek, takže po připojení zbývá
+                            maximálně 49 požadavků, tedy až 2 450 záznamů.
+                        </li>
+                    </ul>
+                </div>
+
+                <button type="submit">
+                    Spustit vyhledávání
+                </button>
+            </form>
+        </section>
+
+        {% if result %}
+            <section class="card result-card">
+                <h2>Výsledek vyhledávání</h2>
+
+                <div class="statistics">
+                    <div class="statistic">
+                        <span>Nalezené záznamy</span>
+                        <strong>{{ result.total_records }}</strong>
+                    </div>
+
+                    <div class="statistic">
+                        <span>Unikátní DOI</span>
+                        <strong>{{ result.unique_dois }}</strong>
+                    </div>
+
+                    <div class="statistic">
+                        <span>Záznamy bez DOI</span>
+                        <strong>
+                            {{ result.records_without_doi }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="query-box">
+                    <strong>Dotaz odeslaný do Web of Science:</strong>
+
+                    <code>{{ result.query }}</code>
+                </div>
+
+                <a
+                    class="download-button"
+                    href="{{ url_for(
+                        'download_csv',
+                        run_id=result.run_id
+                    ) }}"
+                >
+                    Stáhnout CSV
+                </a>
+
+                <form
+                    class="pdf-download-form"
+                    method="post"
+                    action="{{ url_for(
+                        'download_full_texts',
+                        run_id=result.run_id
+                    ) }}"
+                    onsubmit="
+                        const button = this.querySelector('button');
+                        button.disabled = true;
+                        button.textContent = 'Stahování probíhá...';
+                    "
+                >
+                    <button
+                        class="pdf-download-button"
+                        type="submit"
+                    >
+                        Stáhnout dostupné plné texty
+                    </button>
+
+                    <p class="help-text">
+                        Aplikace postupně zpracuje všechny DOI
+                        z aktuálního výsledku vyhledávání.
+                    </p>
+                </form>
+
+                <h3>Zpracované stránky</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stránka</th>
+                            <th>Počet záznamů</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for page in result.page_statistics %}
+                            <tr>
+                                <td>{{ page.page }}</td>
+                                <td>{{ page.records }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h3>Nalezené DOI</h3>
+
+                {% if result.dois %}
+                    <ol class="doi-list">
+                        {% for doi in result.dois %}
+                            <li>
+                                <a
+                                    href="https://doi.org/{{ doi }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {{ doi }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p>
+                        Nebyly nalezeny žádné dokumenty s DOI.
+                    </p>
+                {% endif %}
+            </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Okno zobrazované během vyhledávání DOI -->
+    <div
+        id="search-loading"
+        class="loading-overlay"
+        role="status"
+        aria-live="polite"
+        hidden
+    >
+        <div class="loading-box">
+            <div class="loading-spinner" aria-hidden="true"></div>
+
+            <h2>Probíhá vyhledávání a získávání DOI...</h2>
+
+            <p class="loading-note">
+                Prosím vyčkejte, zpracování může chvíli trvat.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const searchForm = document.getElementById("search-form");
+        const loadingOverlay = document.getElementById("search-loading");
+
+        searchForm.addEventListener("submit", function () {
+            loadingOverlay.hidden = false;
+        });
+
+        window.addEventListener("pageshow", function () {
+            loadingOverlay.hidden = true;
+        });
+    </script>
+{% endblock %}

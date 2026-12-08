@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Výsledek stahování PDF{% endblock %}
+{% block content %}
+<main class="container">
+        <header class="page-header">
+            <h1>Výsledek stahování plných textů</h1>
+
+            <p>
+                Souhrn automatického zpracování nalezených DOI.
+            </p>
+        </header>
+
+        {% if error %}
+            <section class="card">
+                <div class="error-message">
+                    {{ error }}
+                </div>
+
+                <a
+                    class="back-button"
+                    href="{{ url_for('search') }}"
+                >
+                    Zpět k vyhledávání
+                </a>
+            </section>
+        {% endif %}
+
+        {% if summary %}
+            <section class="card">
+                <h2>Souhrn stahování</h2>
+
+                {% if summary.cancelled %}
+                    <div class="information">
+                        <strong>
+                            Stahování bylo zastaveno uživatelem.
+                        </strong>
+
+                        <p>
+                            Zpracováno {{ summary.total }}
+                            z {{ summary.total_dois }} DOI.
+                            Již stažené PDF zůstávají uložené.
+                        </p>
+                    </div>
+                {% endif %}
+
+                <div class="statistics">
+                    <div class="statistic">
+                        <span>Zpracované DOI</span>
+                        <strong>{{ summary.total }}</strong>
+                    </div>
+
+                    <div class="statistic downloaded-statistic">
+                        <span>Stažené PDF</span>
+                        <strong>{{ summary.downloaded }}</strong>
+                    </div>
+
+                    <div class="statistic failed-statistic">
+                        <span>Neúspěšné pokusy</span>
+                        <strong>{{ summary.failed }}</strong>
+                    </div>
+                </div>
+
+                {% if summary.error_counts %}
+                    <h3>Přehled chyb</h3>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kód chyby</th>
+                                <th>Počet</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for error_code, count
+                               in summary.error_counts.items() %}
+                                <tr>
+                                    <td>
+                                        <code>{{ error_code }}</code>
+                                    </td>
+
+                                    <td>{{ count }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+
+                <div class="information">
+                    <strong>Výsledky jsou připraveny ke stažení</strong>
+                
+                    <p>
+                        ZIP archiv obsahuje nalezené DOI,
+                        stažené PDF soubory a reporty o chybách.
+                    </p>
+                </div>
+                
+                <a
+                    class="zip-download-button"
+                    href="{{ url_for(
+                        'download_results_zip',
+                        run_id=run_id
+                    ) }}"
+                >
+                    Stáhnout všechny výsledky jako ZIP
+                </a>
+
+                <a
+                    class="back-button"
+                    href="{{ url_for('search') }}"
+                >
+                    Nové vyhledávání
+                </a>
+            </section>
+        {% endif %}
+    </main>
+{% endblock %}

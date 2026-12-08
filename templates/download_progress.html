@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% block title %}Průběh stahování PDF{% endblock %}
+{% block extra_head %}
+<style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .progress-tile {
+            padding: 22px;
+            background: #eff6ff;
+            border-radius: 10px;
+        }
+
+        .progress-tile span {
+            display: block;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .progress-tile strong {
+            font-size: 32px;
+        }
+
+        .progress-tile.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .progress-tile.fail {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .progress-track {
+            background: #e2e8f0;
+            border-radius: 999px;
+            height: 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #2563eb;
+            height: 100%;
+            width: 0%;
+            transition: width 0.25s ease;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .progress-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .stop-button {
+            background: #b91c1c;
+        }
+
+        .stop-button:hover {
+            background: #991b1b;
+        }
+
+        .stop-button:disabled {
+            background: #94a3b8;
+            cursor: wait;
+        }
+
+        @media (max-width: 600px) {
+            .progress-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+{% endblock %}
+{% block content %}
+<main 
+        class="container"
+        data-status-url="{{ url_for('download_status', run_id=run_id) }}"
+        data-stop-url="{{ url_for('stop_download', run_id=run_id) }}"
+    >
+        <header class="page-header">
+            <h1>Stahování plných textů</h1>
+
+            <p>
+                Stav zpracování DOI se aktualizuje automaticky.
+            </p>
+        </header>
+
+        <section class="card">
+            <div class="progress-header">
+                <h2>Průběh stahování</h2>
+
+                <strong id="progress-percent">0 %</strong>
+            </div>
+
+            <div
+                class="progress-track"
+                id="progress-track"
+                role="progressbar"
+                aria-label="Průběh zpracování DOI"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+            >
+                <div
+                    class="progress-fill"
+                    id="progress-fill"
+                ></div>
+            </div>
+
+            <p id="progress-message" aria-live="polite">
+                Připravuji stahování...
+            </p>
+
+            <div class="progress-grid">
+                <div class="progress-tile">
+                    <span>Celkem DOI</span>
+                    <strong id="count-total">0</strong>
+                </div>
+
+                <div class="progress-tile success">
+                    <span>Úspěšně staženo</span>
+                    <strong id="count-downloaded">0</strong>
+                </div>
+
+                <div class="progress-tile fail">
+                    <span>Neúspěšné</span>
+                    <strong id="count-failed">0</strong>
+                </div>
+
+                <div class="progress-tile">
+                    <span>Zpracováno</span>
+                    <strong id="count-processed">0</strong>
+                </div>
+            </div>
+
+            <div
+                id="progress-error"
+                class="error-message"
+                hidden
+            ></div>
+
+            <div class="progress-actions">
+                <button
+                    class="stop-button"
+                    id="stop-download"
+                    type="button"
+                >
+                    Zastavit stahování
+                </button>
+
+                <a
+                    class="zip-download-button"
+                    id="results-zip"
+                    href="{{ url_for('download_results_zip', run_id=run_id) }}"
+                    hidden
+                >
+                    Stáhnout dosavadní výsledky (ZIP)
+                </a>
+
+                <a
+                    class="back-button"
+                    id="summary-link"
+                    href="{{ url_for('download_summary', run_id=run_id) }}"
+                    hidden
+                >
+                    Zobrazit souhrn a chyby
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const main = document.querySelector("main");
+
+        const statusUrl = main.dataset.statusUrl;
+        const stopUrl = main.dataset.stopUrl;
+
+        const stopButton = document.getElementById("stop-download");
+        const message = document.getElementById("progress-message");
+
+        let finished = false;
+
+        async function refreshProgress() {
+            if (finished) {
+                return;
+            }
+
+            try {
+                const response = await fetch(statusUrl, {
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Nelze načíst stav stahování.");
+                }
+
+                const data = await response.json();
+
+                const percent = data.total
+                    ? Math.round(100 * data.processed / data.total)
+                    : 100;
+
+                document.getElementById("count-total").textContent = data.total;
+                document.getElementById("count-processed").textContent = data.processed;
+                document.getElementById("count-downloaded").textContent = data.downloaded;
+                document.getElementById("count-failed").textContent = data.failed;
+
+                document.getElementById("progress-percent").textContent =
+                    percent + " %";
+
+                document.getElementById("progress-fill").style.width =
+                    percent + "%";
+
+                document.getElementById("progress-track").setAttribute(
+                    "aria-valuenow",
+                    percent
+                );
+
+                const messages = {
+                    queued: "Připravuji stahování...",
+                    running: "Stahování probíhá. Prosím vyčkejte.",
+                    stopping: "Dokončuji aktuální požadavek a zastavuji...",
+                    stopped: "Stahování zastaveno. Stažené soubory zůstávají uložené.",
+                    completed: "Stahování bylo dokončeno.",
+                    error: "Během stahování došlo k chybě."
+                };
+
+                message.textContent = messages[data.status] || data.status;
+
+                if (data.status === "stopping") {
+                    stopButton.disabled = true;
+                }
+
+                if (["stopped", "completed", "error"].includes(data.status)) {
+                    finished = true;
+                    stopButton.hidden = true;
+
+                    if (data.status !== "error") {
+                        document.getElementById("results-zip").hidden = false;
+                        document.getElementById("summary-link").hidden = false;
+                    } else {
+                        const errorBox = document.getElementById("progress-error");
+
+                        errorBox.textContent =
+                            data.error || "Neznámá chyba.";
+
+                        errorBox.hidden = false;
+                    }
+                } else {
+                    setTimeout(refreshProgress, 800);
+                }
+
+            } catch (error) {
+                message.textContent =
+                    "Spojení bylo přerušeno. Opakuji načtení stavu...";
+
+                setTimeout(refreshProgress, 2000);
+            }
+        }
+
+        stopButton.addEventListener("click", async function () {
+            stopButton.disabled = true;
+
+            try {
+                const response = await fetch(stopUrl, {
+                    method: "POST"
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Požadavek na zastavení se nezdařil."
+                    );
+                }
+
+                message.textContent =
+                    "Čekám na zastavení aktuálního DOI...";
+
+            } catch (error) {
+                message.textContent = error.message;
+                stopButton.disabled = false;
+            }
+        });
+
+        refreshProgress();
+    </script>
+{% endblock %}

@@ -1,0 +1,33 @@
+# API klíče a přístupové údaje
+.env
+.env.*
+!.env.example
+
+# Virtuální prostředí
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Flask
+.flask_session/
+instance/
+
+# Výsledky a nahrané soubory
+results/
+archiv/
+
+# Dočasné soubory
+.DS_Store
+*.log
+
+# Lokální konfigurace editoru
+.vscode/
+
+.playwright-profile/
+
+*.sqlite3
+*.db

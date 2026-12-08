@@ -1,0 +1,443 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f5f8;
+    color: #1f2937;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+    width: min(900px, 92%);
+    margin: 50px auto;
+}
+
+.card {
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgb(0 0 0 / 8%);
+}
+
+.connect-card {
+    width: min(600px, 100%);
+    margin: 80px auto;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.description {
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.information {
+    margin: 25px 0;
+    padding: 16px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 6px;
+}
+
+.information p {
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+}
+
+input:focus {
+    border-color: #2563eb;
+    outline: 2px solid rgb(37 99 235 / 15%);
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.error-message {
+    margin-bottom: 20px;
+    padding: 14px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 7px;
+}
+
+.topbar {
+    background: #172554;
+    color: white;
+}
+
+.topbar-content {
+    width: min(900px, 92%);
+    min-height: 68px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.connection span {
+    color: #bbf7d0;
+    font-size: 14px;
+}
+
+.disconnect-button {
+    padding: 8px 13px;
+    border: 1px solid rgb(255 255 255 / 40%);
+    background: transparent;
+}
+
+.disconnect-button:hover {
+    background: rgb(255 255 255 / 12%);
+}
+
+.page-header {
+    margin-bottom: 28px;
+}
+
+.page-header h1 {
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: #64748b;
+}
+
+.help-text {
+    margin-top: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    resize: vertical;
+}
+
+textarea:focus {
+    border-color: #2563eb;
+    outline: 2px solid rgb(37 99 235 / 15%);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+@media (max-width: 700px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.result-card {
+    margin-top: 28px;
+}
+
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 22px 0;
+}
+
+.statistic {
+    padding: 18px;
+    background: #eff6ff;
+    border-radius: 8px;
+}
+
+.statistic span {
+    display: block;
+    margin-bottom: 8px;
+    color: #475569;
+}
+
+.statistic strong {
+    font-size: 27px;
+}
+
+.query-box {
+    margin: 20px 0;
+    padding: 15px;
+    overflow-wrap: anywhere;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.query-box strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.download-button {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 7px;
+    background: #16a34a;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.download-button:hover {
+    background: #15803d;
+}
+
+.result-card h3 {
+    margin-top: 30px;
+}
+
+table {
+    width: 100%;
+    margin: 15px 0 25px;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f8fafc;
+}
+
+.doi-list {
+    padding-left: 25px;
+}
+
+.doi-list li {
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+.doi-list a {
+    color: #2563eb;
+}
+
+@media (max-width: 700px) {
+    .statistics {
+        grid-template-columns: 1fr;
+    }
+}
+
+.api-limit-info {
+    margin: 4px 0 22px;
+    padding: 16px 18px;
+    background: #fff7ed;
+    border-left: 4px solid #f59e0b;
+    border-radius: 7px;
+    color: #78350f;
+}
+
+.api-limit-info strong {
+    display: block;
+    margin-bottom: 9px;
+}
+
+.api-limit-info ul {
+    margin: 0;
+    padding-left: 21px;
+}
+
+.api-limit-info li {
+    margin-bottom: 6px;
+    line-height: 1.45;
+}
+
+.api-limit-info li:last-child {
+    margin-bottom: 0;
+}
+
+.pdf-download-form {
+    display: inline-block;
+    margin-left: 10px;
+    vertical-align: top;
+}
+
+.pdf-download-form .help-text {
+    max-width: 430px;
+    margin: 9px 0 0;
+}
+
+.pdf-download-button {
+    background: #7c3aed;
+}
+
+.pdf-download-button:hover {
+    background: #6d28d9;
+}
+
+.pdf-download-button:disabled {
+    background: #94a3b8;
+    cursor: wait;
+}
+
+.downloaded-statistic {
+    background: #dcfce7;
+}
+
+.failed-statistic {
+    background: #fee2e2;
+}
+
+.back-button {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 12px 20px;
+    border-radius: 7px;
+    background: #475569;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.back-button:hover {
+    background: #334155;
+}
+
+@media (max-width: 700px) {
+    .pdf-download-form {
+        display: block;
+        margin: 15px 0 0;
+    }
+}
+
+.zip-download-button {
+    display: inline-block;
+    margin-top: 15px;
+    margin-right: 10px;
+    padding: 12px 20px;
+    border-radius: 7px;
+    background: #16a34a;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.zip-download-button:hover {
+    background: #15803d;
+}
+
+/* =========================
+   DOI SEARCH LOADING
+   ========================= */
+
+   .loading-overlay[hidden] {
+    display: none !important;
+}
+
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.loading-box {
+    width: 100%;
+    max-width: 440px;
+    padding: 36px 30px;
+
+    background: white;
+    border-radius: 16px;
+    text-align: center;
+
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.loading-spinner {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 24px;
+
+    border: 5px solid #dbeafe;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+
+    animation: doi-spin 0.9s linear infinite;
+}
+
+@keyframes doi-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-box h2 {
+    margin: 0 0 14px;
+    color: #1e293b;
+    font-size: 22px;
+}
+
+.loading-box p {
+    margin: 0 0 10px;
+    color: #475569;
+    line-height: 1.6;
+}
+
+.loading-box .loading-note {
+    margin-bottom: 0;
+    font-size: 14px;
+    color: #64748b;
+}
+/* Zelený indikátor aktivního připojení k Web of Science v horní liště. */
+.app-header-status .app-connection-label:not(.app-offline) {
+    color: #86efac;
+}

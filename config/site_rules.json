@@ -1,0 +1,790 @@
+{
+  "wiley": {
+    "name": "Wiley Online Library",
+    "domains": [
+        "onlinelibrary.wiley.com"
+    ],
+    "strategy": "xpath_href",
+    "page_url_template": "{final_url}",
+    "pdf_link_xpath": "//a[contains(@href, '/doi/epdf/')]",
+    "fallback_pdf_link_xpath": "//a[contains(@href, '/doi/pdfdirect/')]"
+},
+
+"hindawi": {
+  "name": "Hindawi (Wiley)",
+  "domains": [
+      "hindawi.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "https://onlinelibrary.wiley.com/doi/{doi}",
+  "pdf_link_xpath": "//a[contains(@href, '/doi/epdf/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/doi/pdfdirect/')]"
+}, 
+
+  "springer": {
+    "name": "SpringerLink",
+    "domains": [
+        "link.springer.com",
+        "journalofbigdata.springeropen.com",
+        "cybersecurity.springeropen.com"
+    ],
+    "strategy": "xpath_href",
+    "page_url_template": "https://link.springer.com/article/{doi}",
+    "pdf_link_xpath": "//a[contains(@href, '/content/pdf/') and contains(@href, '.pdf')]",
+    "fallback_pdf_link_xpath": "//*[@id=\"main\"]/section/div/div/div[1]/div/div/div[1]/div/a"
+},
+
+  "sciencedirect": {
+    "name": "ScienceDirect",
+    "domains": [
+      "linkinghub.elsevier.com",
+      "sciencedirect.com",
+      "www.sciencedirect.com"
+    ],
+    "strategy": "xpath_href",
+    "page_url_template": "https://www.sciencedirect.com/science/article/pii/{pii}",
+    "pdf_link_xpath": "//a[contains(@href, '/pdfft') and contains(@href, 'main.pdf')]",
+    "fallback_pdf_link_xpath": "//*[@id=\"mathjax-container\"]/div[1]/div[2]/div/ul/li[1]/a"
+  },
+
+  "cambridge": {
+    "name": "Cambridge Core",
+    "domains": [
+      "cambridge.org",
+      "www.cambridge.org"
+    ],
+    "strategy": "xpath_href",
+    "page_url_template": "https://doi.org/{doi}",
+    "pdf_link_xpath": "//a[contains(@href, '/core/services/aop-cambridge-core/content/view/') and contains(@href, '.pdf')]",
+    "fallback_pdf_link_xpath": "//*[@id=\"article-tab\"]/div[2]/div/div[1]/div/div/a[1]"
+  },
+
+  "nature": {
+    "name": "Nature",
+    "domains": [
+      "nature.com",
+      "www.nature.com"
+    ],
+    "strategy": "xpath_href",
+    "page_url_template": "https://doi.org/{doi}",
+    "pdf_link_xpath": "//a[@data-track-action='download pdf' and contains(@href, '.pdf')]",
+    "fallback_pdf_link_xpath": "//*[@id=\"content\"]/aside/div[1]/div/a"
+  },
+
+"tandfonline": {
+  "name": "Taylor & Francis Online",
+  "domains": [
+    "tandfonline.com",
+    "www.tandfonline.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "https://www.tandfonline.com/doi/full/{doi}",
+  "pdf_link_xpath": "//li[contains(@class, 'pdf-tab')]//a[contains(@href, '/doi/pdf/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@class, 'show-pdf') and contains(@href, '/doi/pdf/')]"
+},
+
+"medicaljournalssweden": {
+  "name": "Medical Journals Sweden",
+  "domains": [
+    "medicaljournalssweden.se",
+    "www.medicaljournalssweden.se"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "https://doi.org/{doi}",
+  "intermediate_link_xpath": "//a[contains(@class, 'obj_galley_link') and contains(@class, 'pdf')]",
+  "pdf_link_xpath": "//header//a[@download and contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "/html/body/header/a[3]"
+},
+
+"oxfordacademic": {
+  "name": "Oxford Academic",
+  "domains": [
+    "academic.oup.com",
+    "www.academic.oup.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "https://doi.org/{doi}",
+  "pdf_link_xpath": "//a[contains(@class, 'article-pdf-link') and contains(@href, '/article-pdf/')]",
+  "fallback_pdf_link_xpath": "//*[@id=\"Toolbar\"]/li[1]/a"
+}, 
+
+"auajournals": {
+  "name": "AUA Journals",
+  "domains": [
+    "auajournals.org",
+    "www.auajournals.org"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@href, '/doi/epdf/')]",
+  "pdf_link_xpath": "//a[contains(@href, '/doi/pdf/') and contains(@href, 'download=true')]",
+  "fallback_pdf_link_xpath": "//*[@id=\"app-navbar\"]/div[3]/div[3]/a"
+},
+
+"lww": {
+  "name": "Lippincott Williams & Wilkins",
+  "domains": [
+    "journals.lww.com",
+    "www.journals.lww.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//button[contains(@data-config, 'PDFDownloadInit') and contains(@data-config, 'downloadpdf.aspx')]",
+  "fallback_pdf_link_xpath": "//button[contains(@class, 'ejp-article-tools__dropdown-list-button') and contains(@data-config, 'eventDetail')]"
+},
+
+"bmj": {
+  "name": "The BMJ",
+  "domains": [
+    "bmj.com",
+    "www.bmj.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '.full.pdf')]",
+  "fallback_pdf_link_xpath": "//*[@id=\"block-system-main\"]/div/div[2]/div[2]/aside/div[5]/div/a[1]"
+},
+
+"bmjopen": {
+  "name": "BMJ Open",
+  "domains": [
+    "bmjopen.bmj.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "https://doi.org/{doi}",
+  "pdf_link_xpath": "//a[contains(@class, 'article-pdf-download') and contains(@href, '.full.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '.full.pdf') and contains(@href, '/content/')]"
+}, 
+
+"jortho": {
+  "name": "Journal of Orthopaedics",
+  "domains": [
+      "jortho.org",
+      "www.jortho.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@class, 'btn-pdf-download-custom') and contains(@href, 'view-pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/view-pdf/')]"
+},
+
+"bmjopenheart": {
+  "name": "BMJ Open Heart",
+  "domains": [
+      "openheart.bmj.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '.full.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '.pdf') and contains(@href, '/content/')]"
+},
+
+"iopscience": {
+  "name": "IOP Publishing",
+  "domains": [
+      "iopscience.iop.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/article/') and contains(@href, '/pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/pdf')]"
+},
+
+"ieee": {
+  "name": "IEEE Xplore",
+  "domains": [
+      "ieeexplore.ieee.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, 'stamp.jsp')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/stamp/') or contains(@href, 'downloadPdf')]"
+},
+
+"acm": {
+  "name": "ACM Digital Library",
+  "domains": [
+      "dl.acm.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/doi/pdf/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@class, 'btn--pdf')]"
+}, 
+
+"boneandjoint": {
+  "name": "Bone & Joint",
+  "domains": [
+      "boneandjoint.org.uk",
+      "www.boneandjoint.org.uk",
+      "online.boneandjoint.org.uk"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/Article/') and contains(@href, '/pdf')]",
+  "fallback_pdf_link_xpath": "//*[@id=\"article-header-vc\"]/div[3]/a"
+},
+
+"usal": {
+  "name": "Universidad de Salamanca Journals",
+  "domains": [
+      "revistas.usal.es"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@href, '/article/view/') and normalize-space(.)='PDF']",
+  "pdf_link_xpath": "//a[contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@class, 'download') and contains(@href, '/article/download/')]"
+},
+
+"kglmeridian": {
+  "name": "KGL Meridian",
+  "domains": [
+      "thij.kglmeridian.com"
+  ],
+  "strategy": "direct_pdf",
+  "page_url_template": "{final_url}",
+  "pdf_url_template": "{final_url}",
+  "url_replacements": [
+      ["/view/", "/downloadpdf/view/"],
+      [".xml", ".pdf"]
+  ]
+}, 
+
+"ucc": {
+  "name": "Universidad Cooperativa de Colombia Journals",
+  "domains": [
+      "revistas.ucc.edu.co"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//div[contains(@class, 'galleys')]//a[contains(@href, '/article/view/') and contains(@class, 'btn')]",
+  "pdf_link_xpath": "//a[contains(@href, '/article/download/') and contains(@class, 'download')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"aip": {
+  "name": "Acta Informatica Pragensia",
+  "domains": [
+      "aip.vse.cz"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/pdfs/aip/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '.pdf') and contains(@class, 'btn-pdf')]"
+}, 
+
+"jmir": {
+  "name": "Journal of Medical Internet Research",
+  "domains": [
+      "jmir.org",
+      "www.jmir.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[@data-test='pdf-button' and contains(@href, '/PDF')]",
+  "fallback_pdf_link_xpath": "//a[@aria-label='Download PDF' and contains(@href, '/PDF')]"
+},
+
+"ovid": {
+  "name": "Ovid",
+  "domains": [
+      "ovid.com",
+      "www.ovid.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/jnls/cjasn/pdf/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/pdf/') and contains(., 'Download PDF')]"
+},
+
+"imrpress": {
+  "name": "IMR Press",
+  "domains": [
+      "imrpress.com",
+      "www.imrpress.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//aside[contains(@class, 'select-file')]//a[contains(@href, 'storage.imrpress.com/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, 'storage.imrpress.com/') and contains(@href, '.pdf')]"
+},
+
+"frontiers": {
+  "name": "Frontiers",
+  "domains": [
+      "frontiersin.org",
+      "www.frontiersin.org",
+      "journal.frontiersin.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/articles/') and contains(@href, '/pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@data-event, 'download-click-pdf')]"
+},
+
+"mdpi": {
+  "name": "MDPI",
+  "domains": [
+      "mdpi.com",
+      "www.mdpi.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/pdf') and contains(@class, 'gap-xs')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/pdf') and contains(., 'PDF')]"
+},
+
+"jucs": {
+  "name": "Journal of Universal Computer Science",
+  "domains": [
+      "lib.jucs.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/download/pdf/')]",
+  "fallback_pdf_link_xpath": "//a[@title='PDF' and contains(@href, '/article/')]"
+},
+
+"uned": {
+  "name": "UNED Journals",
+  "domains": [
+      "revistas.uned.es"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@href, '/article/view/') and contains(normalize-space(.), 'PDF') and contains(normalize-space(.), 'English')]",
+  "pdf_link_xpath": "//a[contains(@href, '/article/download/') and contains(@class, 'download')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"wiley_iet": {
+  "name": "Wiley - IET",
+  "domains": [
+      "ietresearch.onlinelibrary.wiley.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/doi/epdf/')]",
+  "fallback_pdf_link_xpath": "//a[@title='ePDF']"
+},
+
+"jstage": {
+  "name": "J-STAGE",
+  "domains": [
+      "jstage.jst.go.jp"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@class, 'thirdlevel-pdf-btn') and contains(@href, '/_pdf/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/_pdf/-char/')]"
+},
+
+"kirj": {
+  "name": "Estonian Academy Publishers (KIRJ)",
+  "domains": [
+      "kirj.ee"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@class, 'pdf-link') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/publik/') and contains(@href, '.pdf')]"
+},
+
+"technopress": {
+  "name": "Techno-Press",
+  "domains": [
+      "techno-press.org",
+      "www.techno-press.org"
+  ],
+  "strategy": "direct_pdf",
+  "page_url_template": "{final_url}",
+  "paper_id_from_redirect": true,
+  "pdf_url_template": "https://www.techno-press.org/api/v1/papers/{paper_id}/download"
+},
+
+"drdo": {
+  "name": "Defence Science Journal (DRDO)",
+  "domains": [
+      "publicationsdrdo.in",
+      "www.publicationsdrdo.in"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@class, 'obj_galley_link') and contains(@class, 'pdf') and contains(@href, '/article/view/')]",  "pdf_link_xpath": "//header[contains(@class, 'header_view')]//a[contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"scientiairanica": {
+  "name": "Scientia Iranica",
+  "domains": [
+      "scientiairanica.sharif.edu"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//div[@id='dv_ar_files']//a[contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article_') and contains(@href, '.pdf')]"
+},
+
+"techscience": {
+  "name": "Tech Science Press",
+  "domains": [
+      "techscience.com",
+      "www.techscience.com"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@href, '/pdf') and contains(@href, '/cmc/')]",
+  "pdf_link_xpath": "//a[@id='pdfDownloadLink2' and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[@id='pdfDownloadLink' and contains(@href, '.pdf')]"
+},
+
+"dergipark": {
+  "name": "DergiPark",
+  "domains": [
+      "dergipark.org.tr",
+      "www.dergipark.org.tr"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/download/article-file/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article-file/')]"
+},
+
+"etasr": {
+  "name": "Engineering, Technology & Applied Science Research",
+  "domains": [
+      "etasr.com"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@class, 'obj_galley_link') and contains(@href, '/article/view/')]",
+  "pdf_link_xpath": "//a[contains(@class, 'galley-link') and contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"koreascience": {
+  "name": "KoreaScience",
+  "domains": [
+      "koreascience.or.kr",
+      "www.koreascience.or.kr"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/article/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@class, 'btn-outline-danger') and contains(@href, '.pdf')]"
+},
+
+"aip_publishing": {
+  "name": "AIP Publishing",
+  "domains": [
+      "pubs.aip.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/article-pdf/doi/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@class, 'pdf') and contains(@href, '.pdf')]"
+},
+
+"riverpublishers": {
+  "name": "River Publishers",
+  "domains": [
+      "journals.riverpublishers.com"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@class, 'obj_galley_link') and contains(@href, '/article/view/')]",
+  "pdf_link_xpath": "//a[contains(@class, 'download') and contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"bjopm": {
+  "name": "Brazilian Journal of Operations & Production Management",
+  "domains": [
+      "bjopm.org.br",
+      "www.bjopm.org.br"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@class, 'obj_galley_link') and contains(@href, '/article/view/')]",
+  "pdf_link_xpath": "//a[contains(@class, 'download') and contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"ijnaa": {
+  "name": "International Journal of Nonlinear Analysis and Applications",
+  "domains": [
+      "ijnaa.semnan.ac.ir"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//div[@id='dv_ar_files']//a[contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article_') and contains(@href, '.pdf')]"
+},
+
+"jcomss": {
+  "name": "Journal of Communications Software and Systems",
+  "domains": [
+      "jcoms.fesb.unist.hr"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/pdfs/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '.pdf') and contains(normalize-space(.), 'PDF')]"
+},
+
+"reference_global": {
+  "name": "Paradigm Reference Global",
+  "domains": [
+      "reference-global.com",
+      "www.reference-global.com"
+  ],
+  "strategy": "direct_pdf",
+  "page_url_template": "{final_url}",
+  "pdf_url_template": "https://reference-global.com/download/article/{doi}.pdf"
+},
+
+"ijmems": {
+  "name": "International Journal of Mathematical, Engineering and Management Sciences",
+  "domains": [
+      "ijmems.in",
+      "www.ijmems.in"
+  ],
+  "strategy": "direct_pdf",
+  "page_url_template": "{final_url}",
+  "pdf_url_template": "{final_url}"
+},
+
+"jips": {
+  "name": "Journal of Information Processing Systems",
+  "domains": [
+      "jips-k.org",
+      "www.jips-k.org",
+      "journals.jips-k.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/digital-library/manuscript/file/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '.pdf') and .//button[normalize-space(.)='PDF']]"
+},
+
+"itiis": {
+  "name": "KSII Transactions on Internet and Information Systems",
+  "domains": [
+      "itiis.org",
+      "www.itiis.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/manuscript/file/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/journals/tiis/') and contains(@href, '.pdf')]"
+},
+
+"annals": {
+  "name": "Annals, Academy of Medicine, Singapore",
+  "domains": [
+      "annals.edu.sg",
+      "www.annals.edu.sg"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(concat(' ', normalize-space(@class), ' '), ' download-link ') and contains(@href, '/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/download/') and contains(normalize-space(.), 'Download PDF')]"
+},
+
+"e_informatica": {
+  "name": "e-Informatica Software Engineering Journal",
+  "domains": [
+      "e-informatyka.pl"
+  ],
+  "strategy": "direct_pdf",
+  "page_url_template": "{final_url}",
+  "pdf_url_template": "{final_url}",
+  "url_replacements": [
+      ["http://", "https://"]
+  ]
+},
+
+"ijcopi": {
+  "name": "International Journal of Combinatorial Optimization Problems and Informatics",
+  "domains": [
+      "ijcopi.org",
+      "www.ijcopi.org"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@class, 'obj_galley_link') and contains(@href, '/article/view/')]",
+  "pdf_link_xpath": "//a[contains(@class, 'download') and contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"royal_society": {
+  "name": "The Royal Society Publishing",
+  "domains": [
+      "royalsocietypublishing.org",
+      "www.royalsocietypublishing.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/article-pdf/doi/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@class, 'pdf') and contains(@href, '/article-pdf/')]"
+},
+
+"biologists": {
+  "name": "The Company of Biologists",
+  "domains": [
+      "journals.biologists.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/article-pdf/') and contains(@href, '.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@class, 'pdf') and contains(@href, '.pdf')]"
+},
+
+"cys": {
+  "name": "Computacion y Sistemas",
+  "domains": [
+      "cys.cic.ipn.mx"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//div[@id='content']//a[contains(@href, '/article/view/')]",
+  "pdf_link_xpath": "//a[contains(translate(normalize-space(.), 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 'DOWNLOAD THIS PDF FILE')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"plos": {
+  "name": "PLOS Journals",
+  "domains": [
+      "journals.plos.org",
+      "dx.plos.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "https://journals.plos.org/ploscompbiol/article?id={doi}",
+  "pdf_link_xpath": "//a[contains(@href, '/article/file') and contains(@href, 'type=printable')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/file') and contains(@href, 'type=printable')]"
+},
+
+"ijsg": {
+  "name": "International Journal of Serious Games",
+  "domains": [
+      "journal.seriousgamessociety.org"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@class, 'obj_galley_link') and contains(@href, '/article/view/')]",
+  "pdf_link_xpath": "//a[contains(@class, 'download') and contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"hrcak": {
+  "name": "Hrčak - Portal of Croatian Scientific and Professional Journals",
+  "domains": [
+      "hrcak.srce.hr"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/file/') and contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, 'hrcak.srce.hr/file/')]"
+},
+
+"ijbch": {
+  "name": "International Journal of Biology and Chemistry",
+  "domains": [
+      "ijbch.kaznu.kz"
+  ],
+  "strategy": "xpath_chain",
+  "page_url_template": "{final_url}",
+  "intermediate_link_xpath": "//a[contains(@class, 'obj_galley_link') and contains(@href, '/article/view/')]",
+  "pdf_link_xpath": "//a[contains(@class, 'download') and contains(@href, '/article/download/')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '/article/download/')]"
+},
+
+"jnm": {
+  "name": "Journal of Nuclear Medicine",
+  "domains": [
+      "jnm.snmjournals.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/content/jnumed/') and contains(@href, '.full.pdf')]",
+  "fallback_pdf_link_xpath": "//a[contains(@href, '.full.pdf')]",
+  "use_default_headers": true
+},
+
+"genome_biology": {
+  "name": "Genome Biology (Springer Nature)",
+  "domains": [
+      "genomebiology.biomedcentral.com"
+  ],
+  "strategy": "direct_pdf",
+  "page_url_template": "{final_url}",
+  "pdf_url_template": "https://genomebiology.biomedcentral.com/track/pdf/{doi}",
+  "url_replacements": [],
+  "use_default_headers": true
+},
+
+"journal_of_cloud_computing": {
+  "name": "Journal of Cloud Computing (Springer Nature)",
+  "domains": [
+      "journalofcloudcomputing.springeropen.com"
+  ],
+  "strategy": "direct_pdf",
+  "page_url_template": "{final_url}",
+  "pdf_url_template": "https://journalofcloudcomputing.springeropen.com/track/pdf/{doi}",
+  "url_replacements": [],
+  "use_default_headers": true
+},
+
+"neurospine": {
+  "name": "Neurospine",
+  "domains": [
+      "e-neurospine.org"
+  ],
+  "strategy": "direct_pdf",
+  "page_url_template": "{final_url}",
+  "pdf_url_template": "https://e-neurospine.org/upload/pdf/{doi_suffix_hyphenated}.pdf",
+  "url_replacements": []
+},
+
+"emerald": {
+  "name": "Emerald Publishing",
+  "domains": [
+      "emerald.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@href, '/article-pdf/') and contains(@href, '.pdf')]"
+},
+
+"accscience": {
+  "name": "AccScience Publishing",
+  "domains": [
+      "accscience.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//meta[@name='citation_pdf_url']/@content"
+},
+
+"jstatsoft": {
+  "name": "Journal of Statistical Software",
+  "domains": [
+      "jstatsoft.org"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//a[contains(@class, 'galley-link') and contains(@class, 'pdf')]/@href"
+},
+
+"oaepublish": {
+  "name": "OAE Publishing",
+  "domains": [
+      "oaepublish.com"
+  ],
+  "strategy": "xpath_href",
+  "page_url_template": "{final_url}",
+  "pdf_link_xpath": "//meta[@name='citation_pdf_url']/@content",
+  "use_default_headers": true
+}
+}

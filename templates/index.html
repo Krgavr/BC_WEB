@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Systematická literární rešerše – úvod{% endblock %}
+{% block extra_head %}
+<style>
+    .module-shell{max-width:1080px;margin:0 auto;padding:68px 24px 80px}
+    .module-header{text-align:center;margin-bottom:42px}
+    .module-eyebrow{font-size:.77rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#2563eb;margin:0 0 15px}
+    .module-header h1{margin:0 0 14px;font-size:clamp(2rem,4vw,2.9rem);line-height:1.15;color:#17233a}
+    .module-header p{margin:0 auto;max-width:630px;color:#516176;font-size:1.05rem;line-height:1.6}
+    .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+    .module-card{display:flex;flex-direction:column;align-items:flex-start;min-height:320px;padding:33px;border:1px solid #dfe6ef;border-radius:20px;background:#fff;box-shadow:0 8px 26px rgba(19,38,64,.06);text-decoration:none;color:inherit;transition:box-shadow .16s ease,transform .16s ease,border-color .16s ease}
+    .module-card:hover{transform:translateY(-3px);border-color:#9fc1ee;box-shadow:0 15px 34px rgba(19,38,64,.12)}
+    .module-card:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+    .module-icon{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;background:#eaf2ff;color:#1d5bc8;margin-bottom:23px}
+    .module-icon.analysis-icon{background:#e8f7ed;color:#197047}
+    .module-icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .module-card h2{color:#17233a;font-size:1.4rem;margin:0 0 12px}
+    .module-card p{color:#536478;line-height:1.65;margin:0 0 26px;font-size:.98rem}
+    .module-action{margin-top:auto;display:inline-flex;align-items:center;gap:8px;color:#1658b8;font-weight:700;font-size:.98rem}
+    .module-action.green{color:#187043}
+    .module-footer{text-align:center;margin-top:30px;color:#68778a;font-size:.9rem}
+    @media(max-width:700px){.module-shell{padding:42px 18px 60px}.module-grid{grid-template-columns:1fr}.module-card{min-height:270px;padding:26px}}
+  </style>
+{% endblock %}
+{% block content %}
+<main class="module-shell">
+    <div class="module-header">
+      <h1>Systematická literární rešerše</h1>
+      <p>Vyberte část aplikace, se kterou chcete pracovat. Vyhledávejte odborné publikace nebo pokračujte k jejich analýze.</p>
+    </div>
+    <div class="module-grid">
+      <a class="module-card" href="{{ url_for('search') }}">
+        <span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 5 5M7.5 10.8h6.6M10.8 7.5v6.6"/></svg></span>
+        <h2>Vyhledávání článků</h2>
+        <p>Vyhledávání ve Web of Science, získávání DOI a automatické stahování dostupných plných textů ve formátu PDF.</p>
+        <span class="module-action">Otevřít vyhledávání <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="module-card" href="{{ url_for('analysis') }}">
+        <span class="module-icon analysis-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 13h6M9 17h4"/></svg></span>
+        <h2>Analýza článků</h2>
+        <p>Analýza odborných publikací ve formátu PDF.</p>
+        <span class="module-action green">Otevřít analýzu <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </main>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Připojení k Web of Science{% endblock %}
+{% block content %}
+<main class="container">
+        <section class="card connect-card">
+            <h1>Připojení k Web of Science</h1>
+
+            <p class="description">
+                Pro vyhledávání odborných publikací zadejte
+                svůj API klíč Web of Science Starter API.
+            </p>
+
+            <div class="information">
+                <strong>Důležité:</strong>
+
+                <p>
+                    Nezadávejte přihlašovací jméno ani heslo
+                    k účtu Web of Science. Aplikace používá
+                    pouze API klíč.
+                </p>
+            </div>
+
+            {% if error %}
+                <div class="error-message">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                <div class="form-group">
+                    <label for="api_key">
+                        Web of Science API klíč
+                    </label>
+
+                    <input
+                        id="api_key"
+                        name="api_key"
+                        type="password"
+                        placeholder="Vložte svůj API klíč"
+                        autocomplete="off"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <button type="submit">
+                    Připojit
+                </button>
+            </form>
+        </section>
+    </main>
+{% endblock %}

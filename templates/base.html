@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Systematická literární rešerše{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* Společná navigace pro všechny stránky aplikace */
+    .app-header { position: relative; z-index: 20; }
+    .app-header .topbar-content { display: flex; align-items: center; gap: 14px; }
+    .app-menu-toggle { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 42px; height: 42px; border: 1px solid rgba(148,163,184,.42); border-radius: 10px; padding: 0; background: rgba(255,255,255,.13); color: inherit; cursor: pointer; }
+    .app-menu-toggle:hover { background: rgba(148,163,184,.25); }
+    .app-menu-toggle:focus-visible, .app-menu a:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+    .app-menu-toggle svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .app-site-name { flex: 1; min-width: 0; }
+    .app-header-status { display: flex; align-items: center; gap: 12px; font-size: .88rem; }
+    .app-header-status form { margin: 0; }
+    .app-header-status .disconnect-button { white-space: nowrap; }
+    .app-header-status .app-offline { opacity: .8; }
+    .app-menu-backdrop[hidden], .app-menu[hidden] { display: none !important; }
+    .app-menu-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(15,23,42,.30); }
+    .app-menu { position: fixed; z-index: 31; top: 0; left: 0; width: min(320px, 85vw); height: 100dvh; overflow-y: auto; box-sizing: border-box; padding: 25px 20px; background: #fff; box-shadow: 12px 0 35px rgba(15,23,42,.18); color: #17233a; }
+    .app-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 28px; }
+    .app-menu-head strong { font-size: 1.15rem; }
+    .app-menu-close { border: 0; background: #eef2f7; border-radius: 9px; color: #334155; cursor: pointer; padding: 8px; font-size: 20px; line-height: 1; }
+    .app-menu nav { display: grid; gap: 9px; }
+    .app-menu nav a { display: flex; align-items: center; gap: 12px; color: #334155; padding: 14px 13px; text-decoration: none; border-radius: 10px; font-weight: 600; }
+    .app-menu nav a:hover { background: #f1f5f9; }
+    .app-menu nav a[aria-current="page"] { background: #eaf2ff; color: #1552a3; }
+    .app-menu nav svg { height: 20px; width: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .app-menu-info { color: #64748b; font-size: .82rem; line-height: 1.5; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 18px; }
+    @media (max-width: 640px) { .app-header .topbar-content { gap: 8px; } .app-site-name { font-size: .9rem; } .app-header-status .app-connection-label { display:none; } .app-header-status .disconnect-button { padding: 8px; } }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar app-header">
+    <div class="topbar-content">
+      <button id="app-menu-toggle" class="app-menu-toggle" type="button" aria-label="Otevřít navigační menu" aria-controls="app-menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <strong class="app-site-name">Systematická literární rešerše</strong>
+      <div class="app-header-status">
+        {% if session.get('wos_api_key') %}
+          <span class="app-connection-label">● Web of Science připojeno</span>
+          <form method="post" action="{{ url_for('disconnect') }}"><button class="disconnect-button" type="submit">Odpojit</button></form>
+        {% else %}
+          <span class="app-offline app-connection-label">Web of Science nepřipojeno</span>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <div id="app-menu-backdrop" class="app-menu-backdrop" hidden></div>
+  <aside id="app-menu" class="app-menu" aria-label="Hlavní navigace" hidden>
+    <div class="app-menu-head"><strong>Menu</strong><button class="app-menu-close" id="app-menu-close" type="button" aria-label="Zavřít navigační menu">×</button></div>
+    <nav>
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11H3V10Z"/><path d="M9 21v-8h6v8"/></svg>Úvod
+      </a>
+      <a href="{{ url_for('search') }}" {% if request.endpoint not in ('index','analysis') %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg>Vyhledávání článků
+      </a>
+      <a href="{{ url_for('analysis') }}" {% if request.endpoint == 'analysis' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 13h6M9 17h4"/></svg>Analýza článků
+      </a>
+    </nav>
+    <div class="app-menu-info">Modul analýzy článků nevyžaduje připojení k Web of Science.</div>
+  </aside>
+  {% block content %}{% endblock %}
+  <script>
+    // Otevírání a zavírání společného navigačního menu.
+    (function () {
+      const toggle = document.getElementById('app-menu-toggle');
+      const close = document.getElementById('app-menu-close');
+      const menu = document.getElementById('app-menu');
+      const backdrop = document.getElementById('app-menu-backdrop');
+      let previousFocus = null;
+      function setOpen(open) {
+        if (open) previousFocus = document.activeElement;
+        menu.hidden = !open;
+        backdrop.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) close.focus();
+        else if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+      }
+      toggle.addEventListener('click', () => setOpen(menu.hidden));
+      close.addEventListener('click', () => setOpen(false));
+      backdrop.addEventListener('click', () => setOpen(false));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !menu.hidden) setOpen(false);
+      });
+    }());
+  </script>
+</body>
+</html>

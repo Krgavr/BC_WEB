@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Analýza článků – Systematická literární rešerše{% endblock %}
+{% block extra_head %}
+<style>
+  .analysis-shell{max-width:950px;margin:0 auto;padding:48px 24px 80px}
+  .analysis-back{display:inline-flex;align-items:center;margin-bottom:32px;color:#2563eb;text-decoration:none;font-weight:650}
+  .analysis-shell h1{color:#17233a;font-size:2.2rem;margin:0 0 14px}
+  .analysis-intro{color:#516176;line-height:1.6;margin:0 0 28px}
+  .analysis-panel{border:1px solid #dfe6ef;border-radius:16px;background:#fff;padding:30px;margin-bottom:22px;box-shadow:0 8px 26px rgba(19,38,64,.06)}
+  .analysis-panel h2{color:#17233a;margin:0 0 15px}
+  .analysis-panel p{color:#536478;line-height:1.55}
+  .analysis-file-input{display:block;width:100%;box-sizing:border-box;border:2px dashed #b6c8dc;border-radius:12px;padding:24px;background:#f8fafc;color:#334155;cursor:pointer}
+  .analysis-help{font-size:.91rem;color:#64748b;margin:12px 0 17px}
+  .analysis-upload-button{background:#2563eb;border:0;border-radius:8px;color:#fff;padding:12px 19px;font-weight:700;cursor:pointer;font:inherit}
+  .analysis-upload-button:disabled{opacity:.55;cursor:not-allowed}
+  .analysis-error{background:#fee2e2;color:#991b1b;padding:15px;border-radius:8px;margin-bottom:20px}
+  .analysis-success{background:#dcfce7;color:#166534;padding:15px;border-radius:8px;margin-bottom:20px}
+  .analysis-pending{background:#f1f5f9;padding:14px;border-radius:8px;margin:15px 0;color:#475569}
+  .analysis-count{font-weight:700;color:#17233a}
+  .openai-connection{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0 24px}
+  .openai-connected{color:#166534;font-weight:700}
+  .openai-key-input{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box}
+  .openai-disconnect{background:#475569}
+  .openai-connect-form{margin-bottom:24px}
+  .openai-connect-button{display:inline-flex;width:auto;align-items:center;justify-content:center;padding:10px 15px;margin-top:12px;font-weight:600}
+  .screening-textarea{display:block;width:100%;min-height:90px;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;font:inherit;resize:vertical;margin:8px 0 17px}
+  .screening-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+  .screening-stats>div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+  .screening-stats strong{font-size:1.5rem;color:#17233a}.screening-stats span{font-size:.82rem;color:#64748b}
+  .screening-summary{margin:16px 0 22px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
+  .screening-summary-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}
+  .screening-summary-row:last-child{border-bottom:0}.screening-summary-row>span{text-align:right;font-weight:600;min-width:110px}
+  .screening-export{display:inline-block;text-decoration:none}
+  .analysis-progress{padding:18px;background:#f8fafc;border:1px solid #dbe5f0;border-radius:10px;margin:16px 0}
+  .analysis-progress progress{width:100%;height:13px;margin:10px 0 0;accent-color:#2563eb}
+  @media(max-width:650px){.analysis-shell{padding:30px 18px 60px}.analysis-panel{padding:22px}.screening-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+{% endblock %}
+{% block content %}
+<main class="analysis-shell">
+  <a class="analysis-back" href="{{ url_for('index') }}">← Zpět na úvodní stránku</a>
+  <h1>Analýza odborných článků</h1>
+  <p class="analysis-intro">Nahrajte PDF, zadejte výzkumnou otázku a kritéria výběru studií. Aplikace připraví podklady pro systematickou literární rešerši.</p>
+
+  <section class="analysis-panel">
+    <h2>1. Nahrání PDF souborů</h2>
+    {% if error %}<div class="analysis-error" role="alert">{{ error }}</div>{% endif %}
+    {% if success %}<div class="analysis-success" role="status">PDF soubory byly úspěšně nahrány.</div>{% endif %}
+    <form method="post" enctype="multipart/form-data" id="analysis-upload-form">
+      <label for="pdf-files"><strong>Vyberte soubory PDF</strong></label>
+      <input class="analysis-file-input" type="file" id="pdf-files" name="pdf_files" accept=".pdf,application/pdf" multiple required>
+      <p class="analysis-help">Maximálně {{ max_files }} PDF, 30 MB na soubor, celkem 500 MB. Nové nahrání vytvoří novou sadu dokumentů.</p>
+      <div class="analysis-pending" id="analysis-selection" aria-live="polite">Zatím nebyly vybrány žádné soubory.</div>
+      <button class="analysis-upload-button" id="analysis-upload-button" type="submit" disabled>Nahrát vybrané PDF</button>
+    </form>
+    {% if documents %}<p class="analysis-count" style="margin-top:20px">Nahráno {{ documents|length }} PDF souborů.</p>{% endif %}
+  </section>
+
+  <section class="analysis-panel">
+    <h2>2. Nastavení analýzy</h2>
+    {% if openai_notice %}<div class="{{ 'analysis-success' if openai_notice.ok else 'analysis-error' }}" role="status">{{ openai_notice.message }}</div>{% endif %}
+    {% if openai_connected %}
+      <div class="openai-connection">
+        <span class="openai-connected">● OpenAI připojeno</span>
+        <form method="post" action="{{ url_for('disconnect_openai') }}"><button class="analysis-upload-button openai-disconnect" type="submit">Odpojit OpenAI</button></form>
+      </div>
+    {% else %}
+      <p>Pro analýzu pomocí GPT připojte svůj vlastní OpenAI API klíč.</p>
+      <form method="post" action="{{ url_for('connect_openai') }}" class="openai-connect-form">
+        <label for="openai-api-key"><strong>OpenAI API klíč</strong></label>
+        <input class="openai-key-input" id="openai-api-key" name="openai_api_key" type="password" autocomplete="off" required placeholder="sk-...">
+        <button class="analysis-upload-button openai-connect-button" type="submit">Připojit k OpenAI</button>
+      </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('start_automatic_analysis') }}" id="automatic-analysis-form">
+      <label for="research-question"><strong>Výzkumná otázka</strong></label>
+      <textarea class="screening-textarea" id="research-question" name="research_question" maxlength="2000" required placeholder="Jaké metody jsou používány pro automatizaci systematických literárních rešerší?">{{ screening_settings.get('question', '') }}</textarea>
+      <label for="inclusion-criteria"><strong>Kritéria zařazení</strong></label>
+      <textarea class="screening-textarea" id="inclusion-criteria" name="inclusion_criteria" maxlength="4000" required placeholder="Zadejte kritéria pro zařazení studií...">{{ screening_settings.get('inclusion', '') }}</textarea>
+      <label for="exclusion-criteria"><strong>Kritéria vyřazení</strong></label>
+      <textarea class="screening-textarea" id="exclusion-criteria" name="exclusion_criteria" maxlength="4000" placeholder="Zadejte kritéria pro vyřazení studií...">{{ screening_settings.get('exclusion', '') }}</textarea>
+      <button class="analysis-upload-button" id="automatic-analysis-button" type="submit" {% if not documents or not openai_connected or (analysis_task and analysis_task.status == 'running') %}disabled{% endif %}>Spustit analýzu studií</button>
+    </form>
+    {% if screening_notice %}<div class="{{ 'analysis-success' if screening_notice.ok else 'analysis-error' }}" role="status">{{ screening_notice.message }}</div>{% endif %}
+    <div class="analysis-progress" id="analysis-progress" {% if not analysis_task %}hidden{% endif %} aria-live="polite">
+      <strong id="progress-message">{{ analysis_task.message if analysis_task else '' }}</strong>
+      <div id="progress-counter">{% if analysis_task %}{{ analysis_task.done }} / {{ analysis_task.total }}{% endif %}</div>
+      <progress id="progress-bar" max="{{ analysis_task.total if analysis_task and analysis_task.total else 1 }}" value="{{ analysis_task.done if analysis_task else 0 }}"></progress>
+    </div>
+  </section>
+
+  {% if documents %}
+  <section class="analysis-panel">
+    <h2>3. Výsledky analýzy</h2>
+    {% if metadata_stats %}
+      <div class="screening-stats">
+        <div><strong>{{ documents|length }}</strong><span>Nahraná PDF</span></div>
+        <div><strong>{{ metadata_stats.duplicates }}</strong><span>Duplicity</span></div>
+        <div><strong>{{ ta_completed }}</strong><span>Název / abstrakt</span></div>
+        <div><strong>{{ screening_completed }}</strong><span>Plný text</span></div>
+      </div>
+      <p class="analysis-help">Zařazeno po plném textu: {{ screening_counts.include }} · Vyřazeno: {{ screening_counts.exclude }} · Nerozhodnuto: {{ screening_counts.uncertain }} · Chyby: {{ screening_counts.error }}</p>
+      <div class="screening-summary">
+        {% for item in report_preview %}
+          <div class="screening-summary-row">
+            <strong>{{ item.name }}</strong>
+            <span>{{ 'Duplicita' if item.duplicate else {'include':'Zařadit','exclude':'Vyřadit','uncertain':'Nelze rozhodnout','error':'Chyba'}.get(item.full_text or item.title_abstract, 'Čeká') }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <a class="analysis-upload-button screening-export" href="{{ url_for('export_analysis_screening') }}">Stáhnout výsledky (ZIP)</a>
+    {% else %}
+      <p class="analysis-help">Statistika a stažení výsledků budou dostupné po zahájení analýzy.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</main>
+<script>
+  const pdfInput = document.getElementById('pdf-files');
+  const selection = document.getElementById('analysis-selection');
+  const uploadButton = document.getElementById('analysis-upload-button');
+  pdfInput.addEventListener('change', () => {
+    const files = Array.from(pdfInput.files);
+    selection.replaceChildren();
+    uploadButton.disabled = files.length === 0;
+    if (!files.length) { selection.textContent = 'Zatím nebyly vybrány žádné soubory.'; return; }
+    const title = document.createElement('strong');
+    title.textContent = `Vybráno ${files.length} souborů:`;
+    selection.appendChild(title);
+    const list = document.createElement('ol');
+    files.forEach(file => { const li = document.createElement('li'); li.textContent = file.name; list.appendChild(li); });
+    selection.appendChild(list);
+  });
+  document.getElementById('analysis-upload-form').addEventListener('submit', () => {
+    uploadButton.disabled = true;
+    uploadButton.textContent = 'Nahrávání probíhá...';
+  });
+  const analysisForm = document.getElementById('automatic-analysis-form');
+  analysisForm.addEventListener('submit', () => {
+    const button = document.getElementById('automatic-analysis-button');
+    button.disabled = true;
+    button.textContent = 'Analýza probíhá...';
+  });
+  const progressPanel = document.getElementById('analysis-progress');
+  {% if analysis_task and analysis_task.status == 'running' %}
+  async function checkProgress() {
+    try {
+      const response = await fetch('{{ url_for('automatic_analysis_status') }}', {cache:'no-store'});
+      if (!response.ok) return;
+      const status = await response.json();
+      progressPanel.hidden = false;
+      document.getElementById('progress-message').textContent = status.message || '';
+      document.getElementById('progress-counter').textContent = `${status.done || 0} / ${status.total || 0}`;
+      const bar = document.getElementById('progress-bar');
+      bar.max = Math.max(status.total || 1, 1);
+      bar.value = status.done || 0;
+      if (status.status !== 'running') { window.location.reload(); return; }
+    } catch (error) { /* Dočasný výpadek spojení: stav načteme znovu. */ }
+    setTimeout(checkProgress, 1600);
+  }
+  setTimeout(checkProgress, 1000);
+  {% endif %}
+</script>
+{% endblock %}
