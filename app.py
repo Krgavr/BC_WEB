@@ -27,6 +27,14 @@ from flask_session import Session
 from wos_doi.wos_connection import check_wos_connection
 from wos_doi.wos_api import search_dois, WosSearchError
 from download_pdfs import download_pdfs_for_run, read_dois_from_csv
+from config.settings import (
+    MAX_ANALYSIS_FILES,
+    MAX_ANALYSIS_FILE_MB,
+    MAX_ANALYSIS_UPLOAD_MB,
+    MAX_ANALYSIS_FILE_BYTES,
+    MAX_ANALYSIS_UPLOAD_BYTES,
+    EMBEDDING_MODEL,
+)
 
 
 # Načtení proměnných prostředí ze souboru .env
@@ -44,9 +52,6 @@ RUNS_DIRECTORY = BASE_DIR / "results" / "runs"
 
 # Samostatné úložiště pro druhý modul (nezávislé na vyhledávání DOI)
 ANALYSIS_DIRECTORY = BASE_DIR / "results" / "analysis_uploads"
-MAX_ANALYSIS_FILES = 300
-MAX_ANALYSIS_FILE_BYTES = 30 * 1024 * 1024
-MAX_ANALYSIS_UPLOAD_BYTES = 500 * 1024 * 1024
 
 # Vytvoření potřebných složek
 SESSION_DIRECTORY.mkdir(parents=True, exist_ok=True)
@@ -301,7 +306,7 @@ def analysis():
         elif len(files) > MAX_ANALYSIS_FILES:
             error = f"Lze nahrát maximálně {MAX_ANALYSIS_FILES} PDF souborů najednou."
         elif request.content_length and request.content_length > MAX_ANALYSIS_UPLOAD_BYTES:
-            error = "Celková velikost požadavku překračuje 500 MB."
+            error = f"Celková velikost požadavku překračuje {MAX_ANALYSIS_UPLOAD_MB} MB."
         else:
             batch_id = uuid4().hex
             batch_dir = ANALYSIS_DIRECTORY / batch_id
@@ -332,9 +337,9 @@ def analysis():
                             size += len(chunk)
                             total_bytes += len(chunk)
                             if size > MAX_ANALYSIS_FILE_BYTES:
-                                raise ValueError(f"Soubor '{original_name}' překračuje limit 30 MB.")
+                                raise ValueError(f"Soubor '{original_name}' překračuje limit {MAX_ANALYSIS_FILE_MB} MB.")
                             if total_bytes > MAX_ANALYSIS_UPLOAD_BYTES:
-                                raise ValueError("Celková velikost PDF překračuje limit 500 MB.")
+                                raise ValueError(f"Celková velikost PDF překračuje limit {MAX_ANALYSIS_UPLOAD_MB} MB.")
                             destination.write(chunk)
                     if size == 0:
                         raise ValueError(f"Soubor '{original_name}' je prázdný.")
@@ -434,6 +439,8 @@ def analysis():
         documents=get_uploaded_analysis_documents(),
         extracted=request.args.get("extracted") == "1",
         max_files=MAX_ANALYSIS_FILES,
+        max_file_mb=MAX_ANALYSIS_FILE_MB,
+        max_upload_mb=MAX_ANALYSIS_UPLOAD_MB,
     )
 
 
@@ -538,7 +545,7 @@ def connect_openai():
         # Drobný testovací požadavek zároveň ověří oprávnění k embeddings.
         from openai import OpenAI, AuthenticationError, PermissionDeniedError, RateLimitError, APIConnectionError, APIStatusError
         client = OpenAI(api_key=api_key, timeout=20.0, max_retries=0)
-        client.embeddings.create(model="text-embedding-3-small", input="Connection test")
+        client.embeddings.create(model=EMBEDDING_MODEL, input="Connection test")
     except (AuthenticationError, PermissionDeniedError):
         message = "API klíč je neplatný nebo nemá potřebná oprávnění."
     except RateLimitError:
@@ -1072,9 +1079,9 @@ def import_downloaded_pdfs(run_id):
                     size += len(chunk)
                     total_bytes += len(chunk)
                     if size > MAX_ANALYSIS_FILE_BYTES:
-                        raise ValueError(f"Soubor '{source.name}' překračuje limit 30 MB.")
+                        raise ValueError(f"Soubor '{source.name}' překračuje limit {MAX_ANALYSIS_FILE_MB} MB.")
                     if total_bytes > MAX_ANALYSIS_UPLOAD_BYTES:
-                        raise ValueError("Celková velikost PDF překračuje limit 500 MB.")
+                        raise ValueError(f"Celková velikost PDF překračuje limit {MAX_ANALYSIS_UPLOAD_MB} MB.")
                     destination.write(chunk)
             if size == 0:
                 raise ValueError(f"Soubor '{source.name}' je prázdný.")

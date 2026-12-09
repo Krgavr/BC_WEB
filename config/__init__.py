@@ -1,0 +1,1 @@
+"""Konfigurační balíček aplikace."""

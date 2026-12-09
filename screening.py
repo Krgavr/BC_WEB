@@ -3,8 +3,7 @@ import json
 import re
 from pathlib import Path
 
-MODEL_NAME = "gpt-4.1-mini"
-MAX_EVIDENCE_CHUNKS = 10
+from config.settings import MODEL_NAME, MAX_EVIDENCE_CHUNKS
 DECISIONS = ("include", "exclude", "uncertain")
 
 SYSTEM_PROMPT = """Jsi asistent pro výběr vědeckých studií podle zadaných kritérií.

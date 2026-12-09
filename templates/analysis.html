@@ -49,7 +49,7 @@
     <form method="post" enctype="multipart/form-data" id="analysis-upload-form">
       <label for="pdf-files"><strong>Vyberte soubory PDF</strong></label>
       <input class="analysis-file-input" type="file" id="pdf-files" name="pdf_files" accept=".pdf,application/pdf" multiple required>
-      <p class="analysis-help">Maximálně {{ max_files }} PDF, 30 MB na soubor, celkem 500 MB. Nové nahrání vytvoří novou sadu dokumentů.</p>
+      <p class="analysis-help">Maximálně {{ max_files }} PDF, {{ max_file_mb }} MB na soubor, celkem {{ max_upload_mb }} MB. Nové nahrání vytvoří novou sadu dokumentů.</p>
       <div class="analysis-pending" id="analysis-selection" aria-live="polite">Zatím nebyly vybrány žádné soubory.</div>
       <button class="analysis-upload-button" id="analysis-upload-button" type="submit" disabled>Nahrát vybrané PDF</button>
     </form>

@@ -6,9 +6,7 @@ import shutil
 from pathlib import Path
 from uuid import uuid4
 
-CHUNK_SIZE = 1000
-CHUNK_OVERLAP = 200
-EMBEDDING_MODEL = "text-embedding-3-small"
+from config.settings import CHUNK_SIZE, CHUNK_OVERLAP, EMBEDDING_MODEL
 
 
 def _get_embeddings(api_key: str):
