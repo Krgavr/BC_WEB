@@ -99,12 +99,17 @@ def export_screening_zip(batch_dir: Path):
     rows = make_report_rows(batch_dir)
     if not rows:
         raise ValueError("Nejsou k dispozici dokumenty pro export.")
+    config = batch_dir / "screening_settings.json"
+    settings = json.loads(config.read_text(encoding="utf-8")) if config.is_file() else {}
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("vsechny_studie.csv", _csv(rows))
         archive.writestr("zarazene_studie.csv", _csv([r for r in rows if r["Konečný návrh"] == "Zařadit"]))
         archive.writestr("vyrazene_studie.csv", _csv([r for r in rows if r["Konečný návrh"] == "Vyřadit"]))
         summary = {
+            "vyzkumna_otazka": settings.get("question", ""),
+            "kriteria_zarazeni": settings.get("inclusion", ""),
+            "kriteria_vyrazeni": settings.get("exclusion", ""),
             "pdf_celkem": len(rows),
             "duplicity": sum(r["Konečný návrh"] == "Duplicita" for r in rows),
             "screening_nazvu_abstraktu": sum(r["Screening názvu a abstraktu"] in ("Zařadit", "Vyřadit", "Nelze rozhodnout") for r in rows),
