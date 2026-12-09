@@ -1024,6 +1024,76 @@ def download_summary(run_id):
     )
 
 
+@app.route("/analysis/import-download/<run_id>", methods=["POST"])
+def import_downloaded_pdfs(run_id):
+    """Předá stažená PDF do samostatné dávky analýzy."""
+    if not session.get("wos_api_key"):
+        return redirect(url_for("connect"))
+
+    run_directory, _ = valid_download_run(run_id)
+    with DOWNLOAD_TASKS_LOCK:
+        task = DOWNLOAD_TASKS.get(run_id)
+        if not task or task["status"] not in ("completed", "stopped"):
+            abort(409)
+        summary = dict(task["summary"])
+
+    # Nepřepínáme aktivní dávku během probíhající analýzy.
+    with ANALYSIS_TASKS_LOCK:
+        active = ANALYSIS_TASKS.get(session.get("analysis_batch_id", ""))
+        if active and active["status"] == "running":
+            return render_template("download_result.html", summary=summary,
+                                   error="Nejprve dokončete probíhající analýzu.", run_id=run_id), 409
+
+    pdf_directory = run_directory / "pdf"
+    batch_id = uuid4().hex
+    batch_dir = ANALYSIS_DIRECTORY / batch_id
+    try:
+        files = sorted(path for path in pdf_directory.rglob("*")
+                       if path.is_file() and not path.is_symlink()
+                       and path.suffix.lower() == ".pdf"
+                       and path.resolve().is_relative_to(pdf_directory.resolve()))
+        if not files:
+            raise ValueError("Nejsou k dispozici žádné stažené PDF soubory.")
+        if len(files) > MAX_ANALYSIS_FILES:
+            raise ValueError(f"Lze analyzovat maximálně {MAX_ANALYSIS_FILES} PDF souborů najednou.")
+        batch_dir.mkdir(parents=True, exist_ok=False)
+        documents = []
+        total_bytes = 0
+        for source in files:
+            stored_name = f"{uuid4().hex}.pdf"
+            size = 0
+            with source.open("rb") as stream, (batch_dir / stored_name).open("wb") as destination:
+                while True:
+                    chunk = stream.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    if size == 0 and not chunk.startswith(b"%PDF-"):
+                        raise ValueError(f"Soubor '{source.name}' není platný PDF (chybí hlavička).")
+                    size += len(chunk)
+                    total_bytes += len(chunk)
+                    if size > MAX_ANALYSIS_FILE_BYTES:
+                        raise ValueError(f"Soubor '{source.name}' překračuje limit 30 MB.")
+                    if total_bytes > MAX_ANALYSIS_UPLOAD_BYTES:
+                        raise ValueError("Celková velikost PDF překračuje limit 500 MB.")
+                    destination.write(chunk)
+            if size == 0:
+                raise ValueError(f"Soubor '{source.name}' je prázdný.")
+            documents.append({"name": source.name, "size": size, "stored_name": stored_name})
+
+        (batch_dir / "manifest.json").write_text(
+            json.dumps(documents, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except (OSError, ValueError) as exc:
+        shutil.rmtree(batch_dir, ignore_errors=True)
+        app.logger.warning("Import stažených PDF se nezdařil: %s", type(exc).__name__)
+        message = str(exc) if isinstance(exc, ValueError) else "Stažené PDF se nepodařilo předat k analýze."
+        return render_template("download_result.html", summary=summary,
+                               error=message, run_id=run_id), 400
+
+    session["analysis_batch_id"] = batch_id
+    return redirect(url_for("analysis", uploaded=1), code=303)
+
+
 @app.route("/download-results/<run_id>")
 def download_results_zip(run_id):
     """

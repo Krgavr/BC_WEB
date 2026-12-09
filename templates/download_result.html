@@ -105,6 +105,14 @@
                     Stáhnout všechny výsledky jako ZIP
                 </a>
 
+                {% if summary.downloaded > 0 %}
+                    <form method="post" action="{{ url_for('import_downloaded_pdfs', run_id=run_id) }}" style="display: inline-block;">
+                        <button type="submit" class="zip-download-button">
+                            Analyzovat stažené publikace
+                        </button>
+                    </form>
+                {% endif %}
+
                 <a
                     class="back-button"
                     href="{{ url_for('search') }}"
